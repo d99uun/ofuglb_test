@@ -33,6 +33,7 @@ def one_bandit_exp(config, one_exp=False):
         N, S = config["N_confidence"], config["param_norm_ub"]
         ## store data
         interact_rng = np.linspace(-S - 0.5, S + 0.5, N)
+        # interact_rng = np.linspace(-2*S, 2*S, N)
         X, Y = np.meshgrid(interact_rng, interact_rng)
         Z_S = (np.linalg.norm(np.array([X, Y]), axis=0) <= S).astype(int)
         if algo.name == "EMK":

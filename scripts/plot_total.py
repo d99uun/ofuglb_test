@@ -35,6 +35,7 @@ parser.add_argument('-ast', type=str, nargs='?', default='tv_discrete',
 parser.add_argument('-S', type=int, nargs='+', help='known norm upper bound of the unknown parameter')
 parser.add_argument('-Nconfidence', type=int, nargs='?', default=2000,
                     help='Number of discretizations (per axis) for confidence set plot')
+parser.add_argument('-logs_plot', type=bool, nargs='?', default=False, help='Use datas from plot logs')
 
 args = parser.parse_args()
 
@@ -43,6 +44,7 @@ H = args.hz
 arm_set_type = args.ast
 N = args.Nconfidence
 S_list = args.S
+use_logs_plot = args.logs_plot
 print(r"Plotting regret curves and confidence sets for $d=${}, $H=${} and arm_set_type={}".format(d, H, arm_set_type))
 
 alg_dict = {"OFUGLB": "OFUGLB", "OFUGLB-e": "OFUGLB-e", "EMK": "EMK", "RS-GLinCB": "RS-GLinCB", "OFULogPlus": "OFULog+",
@@ -76,7 +78,10 @@ for row in range(3):
         if row != 2:
             # path to logs/
             # logs_dir = f'logs/{arm_set_type}_h_{H}'
-            logs_dir = 'logs/'
+            if not use_logs_plot:
+                logs_dir = 'logs/'
+            else:
+                logs_dir = 'logs_plot/'
 
             # accumulate results
             res_dict_mean = dict()
@@ -113,8 +118,8 @@ for row in range(3):
             # plotting
             with sns.axes_style("whitegrid"):
                 tmp = None
-                # for algorithm in ["OFUGLB", "EMK"]:
-                for algorithm in ["OFUGLB", "OFUGLB-e", "EMK", "RS-GLinCB", "OFULogPlus", "adaECOLog", "EVILL"]:
+                for algorithm in ["OFUGLB", "EMK", "OFUGLB-e", "OFULogPlus"]:
+                # for algorithm in ["OFUGLB", "OFUGLB-e", "EMK", "RS-GLinCB", "OFULogPlus", "adaECOLog", "EVILL"]:
                     alg_name = alg_dict[algorithm]
                     regret = res_dict_mean[algorithm]
                     std = res_dict_std[algorithm]
@@ -127,46 +132,47 @@ for row in range(3):
             axes[row, plt_idx].tick_params(axis='both', which='major', labelsize=tick_font_size)
             axes[row, plt_idx].tick_params(axis='both', which='minor', labelsize=tick_font_size)
 
-            ## hard coding y-axis limits
-            if row == 0:
-                if S == 4:
-                    axes[row, plt_idx].set_ylim([0, 160])
-                    rect = Rectangle((0, 0), 4050, 35, linestyle='dashed', edgecolor='black',
-                                     facecolor='None', clip_on=False, linewidth=2.0)
-                    axes[row, plt_idx].add_patch(rect)
-                elif S == 6:
-                    axes[row, plt_idx].set_ylim([0, 200])
-                    rect = Rectangle((0, 0), 4050, 25, linestyle='dashed', edgecolor='black',
-                                     facecolor='None', clip_on=False, linewidth=2.0)
-                    axes[row, plt_idx].add_patch(rect)
-                elif S == 8:
-                    axes[row, plt_idx].set_ylim([0, 500])
-                    rect = Rectangle((0, 0), 4050, 20, linestyle='dashed', edgecolor='black',
-                                     facecolor='None', clip_on=False, linewidth=2.0)
-                    axes[row, plt_idx].add_patch(rect)
-                elif S == 10:
-                    axes[row, plt_idx].set_ylim([0, 1000])
-                    rect = Rectangle((0, 0), 4050, 15, linestyle='dashed', edgecolor='black',
-                                     facecolor='None', clip_on=False, linewidth=2.0)
-                    axes[row, plt_idx].add_patch(rect)
-                else:
-                    pass
-            else:
-                if S == 4:
-                    axes[row, plt_idx].set_ylim([0, 31])
-                elif S == 6:
-                    axes[row, plt_idx].set_ylim([0, 23])
-                elif S == 8:
-                    axes[row, plt_idx].set_ylim([0, 17])
-                elif S == 10:
-                    axes[row, plt_idx].set_ylim([0, 11])
-                else:
-                    pass
+            # ## hard coding y-axis limits
+            # if row == 0:
+            #     if S == 4:
+            #         axes[row, plt_idx].set_ylim([0, 160])
+            #         rect = Rectangle((0, 0), 4050, 35, linestyle='dashed', edgecolor='black',
+            #                          facecolor='None', clip_on=False, linewidth=2.0)
+            #         axes[row, plt_idx].add_patch(rect)
+            #     elif S == 6:
+            #         axes[row, plt_idx].set_ylim([0, 200])
+            #         rect = Rectangle((0, 0), 4050, 25, linestyle='dashed', edgecolor='black',
+            #                          facecolor='None', clip_on=False, linewidth=2.0)
+            #         axes[row, plt_idx].add_patch(rect)
+            #     elif S == 8:
+            #         axes[row, plt_idx].set_ylim([0, 500])
+            #         rect = Rectangle((0, 0), 4050, 20, linestyle='dashed', edgecolor='black',
+            #                          facecolor='None', clip_on=False, linewidth=2.0)
+            #         axes[row, plt_idx].add_patch(rect)
+            #     elif S == 10:
+            #         axes[row, plt_idx].set_ylim([0, 1000])
+            #         rect = Rectangle((0, 0), 4050, 15, linestyle='dashed', edgecolor='black',
+            #                          facecolor='None', clip_on=False, linewidth=2.0)
+            #         axes[row, plt_idx].add_patch(rect)
+            #     else:
+            #         pass
+            # else:
+            #     if S == 4:
+            #         axes[row, plt_idx].set_ylim([0, 31])
+            #     elif S == 6:
+            #         axes[row, plt_idx].set_ylim([0, 23])
+            #     elif S == 8:
+            #         axes[row, plt_idx].set_ylim([0, 17])
+            #     elif S == 10:
+            #         axes[row, plt_idx].set_ylim([0, 11])
+            #     else:
+            #         pass
         ## plot confidence sets
         else:
             # basic quantities
             theta_star = np.array([(S - 1) / np.sqrt(2), (S - 1) / np.sqrt(2)])
-            interact_rng = np.linspace(-S - 0.5, S + 0.5, N)
+            # interact_rng = np.linspace(-S - 0.5, S + 0.5, N)
+            interact_rng = np.linspace(-3*S, 3*S, N)
             x, y = np.meshgrid(interact_rng, interact_rng)
 
             fnames = ["OFUGLB.npz", "OFUGLB-e.npz", "EMK.npz", "OFULogPlus.npz"]
@@ -203,15 +209,15 @@ for row in range(3):
             z_ = (np.linalg.norm(np.array([x, y]), axis=0) <= S).astype(int)
             axes[row, plt_idx].contourf(x, y, z_, levels=[1 - 1e-12, 1 + 1e-12], alpha=0.1)
 
-            if S == 4 or S == 6:
-                axes[row, plt_idx].set_xlim([0, S + 0.1])
-                axes[row, plt_idx].set_ylim([0, S + 0.1])
-            elif S == 8:
-                axes[row, plt_idx].set_xlim([-1, S + 0.1])
-                axes[row, plt_idx].set_ylim([-1, S + 0.1])
-            else:
-                axes[row, plt_idx].set_xlim([-5, S + 0.1])
-                axes[row, plt_idx].set_ylim([-5, S + 0.1])
+            # if S == 4 or S == 6:
+            #     axes[row, plt_idx].set_xlim([0, S + 0.1])
+            #     axes[row, plt_idx].set_ylim([0, S + 0.1])
+            # elif S == 8:
+            #     axes[row, plt_idx].set_xlim([-1, S + 0.1])
+            #     axes[row, plt_idx].set_ylim([-1, S + 0.1])
+            # else:
+            #     axes[row, plt_idx].set_xlim([-5, S + 0.1])
+            #     axes[row, plt_idx].set_ylim([-5, S + 0.1])
 
             axes[row, plt_idx].tick_params(axis='both', which='major', labelsize=tick_font_size)
             axes[row, plt_idx].tick_params(axis='both', which='minor', labelsize=tick_font_size)

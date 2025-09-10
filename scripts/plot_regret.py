@@ -31,12 +31,14 @@ parser.add_argument('-hz', type=int, nargs='?', default=4002, help='Horizon leng
 parser.add_argument('-ast', type=str, nargs='?', default='tv_discrete',
                     help='Arm set type. Must be either fixed_discrete, tv_discrete or ball')
 parser.add_argument('-S', type=int, nargs='+', help='known norm upper bound of the unknown parameter')
+parser.add_argument('-logs_plot', type=bool, nargs='?', default=False, help='Use datas from plot logs')
 args = parser.parse_args()
 
 d = args.d
 H = args.hz
 S_list = args.S
 arm_set_type = args.ast
+use_logs_plot = args.logs_plot
 
 for S in S_list:
     plt.figure(S)
@@ -44,7 +46,10 @@ for S in S_list:
 
     # path to logs/
     # logs_dir = f'logs/{arm_set_type}_h_{H}'
-    logs_dir = 'logs/'
+    if not use_logs_plot:
+        logs_dir = 'logs/'
+    else:
+        logs_dir = 'logs_plot/'
 
     # accumulate results
     res_dict_mean = dict()
@@ -91,13 +96,13 @@ for S in S_list:
 
     clrs = sns.color_palette("husl", 4)
     with sns.axes_style("whitegrid"):
-        for i, algorithm in enumerate(["OFUGLB", "EMK"]):
+        for i, algorithm in enumerate(["OFUGLB", "OFUGLB-e", "EMK", "OFULogPlus"]):
         # for i, algorithm in enumerate(["OFUGLB", "OFUGLB-e", "RS-GLinCB", "OFULogPlus", "EMK", "adaECOLog"]):
             alg_name = alg_dict[algorithm]
             regret = res_dict_mean[algorithm]
             std = res_dict_std[algorithm]
-            plt.plot(regret, label=alg_name, color=color_dict[alg_name], alpha=alpha_dict[alg_name])
-            plt.fill_between(range(len(regret)), regret - std, regret + std, alpha=0.3, color=color_dict[alg_name])
+            plt.plot(regret, label=alg_name, color=color_dict[algorithm], alpha=alpha_dict[algorithm])
+            plt.fill_between(range(len(regret)), regret - std, regret + std, alpha=0.3, color=color_dict[algorithm])
 
     plt.legend(loc='upper left', prop={'size': 19})
     # plt.xlabel(r"$T$")
